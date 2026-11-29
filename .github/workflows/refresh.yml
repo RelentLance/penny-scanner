@@ -6,7 +6,7 @@
 name: Refresh penny list
 on:
   schedule:
-    - cron: "17 11 * * *"   # 6:17 AM Eastern (7:17 during daylight time)
+    - { cron: "0 5 * * *", timezone: "America/New_York" }   # 5:00 AM Eastern, all year
   workflow_dispatch: {}
   push:
     branches: [main]
