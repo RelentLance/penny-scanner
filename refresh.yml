@@ -1,0 +1,52 @@
+# Refreshes penny-list.json every morning, commits it, and publishes the site with GitHub Pages.
+# Needs: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# (Publishing from a branch would not work here: GitHub does not rebuild a branch-published site
+#  for commits pushed by a workflow, so the phone would keep showing the old list.)
+# Run it by hand anytime: Actions tab -> "Refresh penny list" -> Run workflow.
+name: Refresh penny list
+on:
+  schedule:
+    - cron: "17 11 * * *"   # 6:17 AM Eastern (7:17 during daylight time)
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Rebuild list
+        continue-on-error: true   # if every source fails, still publish the previous list
+        run: python3 update_list.py
+      - name: Commit if changed
+        run: |
+          git config user.name "penny-bot"
+          git config user.email "penny-bot@users.noreply.github.com"
+          git add penny-list.json
+          if git diff --cached --quiet; then
+            echo "No change"
+          else
+            git commit -m "Penny list refresh $(date -u +%Y-%m-%d)"
+            git push
+          fi
+      - name: Leave out the cached source pages
+        run: rm -rf raw __pycache__
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v5
