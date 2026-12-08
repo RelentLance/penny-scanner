@@ -6,7 +6,7 @@
 name: Refresh penny list
 on:
   schedule:
-    - { cron: "0 5 * * *", timezone: "America/New_York" }   # 5:00 AM Eastern, all year
+    - { cron: "43 4 * * *", timezone: "America/New_York" }   # 4:43 AM Eastern: off the top of the hour, when GitHub delays or skips scheduled runs
   workflow_dispatch: {}
   push:
     branches: [main]
